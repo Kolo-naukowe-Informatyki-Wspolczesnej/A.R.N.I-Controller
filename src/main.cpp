@@ -1,4 +1,6 @@
 #include <Arduino.h>
+#include <esp_now.h>
+#include <WiFi.h>
 
 const int PIN_VRX = 0; // GPIO 0 - X 
 const int PIN_VRY = 1; // GPIO 1 - Y 
@@ -9,40 +11,76 @@ const int CENTER_Y = 2195;
 
 const int DEADZONE = 80;
 
-int processAxis(int rawVal, int center, int deadzone) {
+uint8_t receiverMac[] = {0x68, 0x25, 0xDD, 0x21, 0x3D, 0xB8};
+
+typedef struct struct_message {
+  int16_t steer;
+  int16_t trottle;
+  uint8_t servoAngle;
+} struct_message;
+
+struct_message data;
+esp_now_peer_info_t peerInfo;
+
+
+int16_t processAxis(int rawVal, int center, int deadzone) {
   if (abs(rawVal - center) <= deadzone) return 0;
 
   if (rawVal < center) {
-    return map(rawVal, 0, center - deadzone, -100, 0);
+    return constrain(map(rawVal, 0, center - deadzone, -100, 0), -100, 0);
   } else {
-    return map(rawVal, center + deadzone, 4095, 0, 100);
+    return constrain(map(rawVal, center + deadzone, 4095, 0, 100), 0, 100);
   }
+}
+
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
+void OnDataSent(const wifi_tx_info_t *info, esp_now_send_status_t status) {
+#else
+void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status) {
+#endif
+  Serial.println(status == ESP_NOW_SEND_SUCCESS ? "OK" : "BLAD");
 }
 
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_SW, INPUT_PULLUP);
   analogReadResolution(12);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);
+
+  if (esp_now_init() != ESP_OK) {
+    Serial.println("Błąd inicjalizacji ESP-NOW!");
+    return;
+  }
+
+  esp_now_register_send_cb(OnDataSent);
+
+  memcpy(peerInfo.peer_addr, receiverMac, 6);
+  peerInfo.channel = 0;  
+  peerInfo.encrypt = false;
+
+  if (esp_now_add_peer(&peerInfo) != ESP_OK) {
+    Serial.println("Failed to add the receiver (Peer)!");
+    return;
+  }
+  
+  Serial.println("ESP-NOW transmitter ready!");
 }
 
 void loop() {
-  int valX = analogRead(PIN_VRX);
-  int valY = analogRead(PIN_VRY);
-  bool isPressed = !digitalRead(PIN_SW);
+  int rawX = analogRead(PIN_VRX);
+  int rawY = analogRead(PIN_VRY);
 
-  int steer = processAxis(valX, CENTER_X, DEADZONE);
-  int throttle = processAxis(valY, CENTER_Y, DEADZONE);
+  myData.steer      = processAxis(rawX, CENTER_X, DEADZONE);
+  myData.throttle   = processAxis(rawY, CENTER_Y, DEADZONE);
+  myData.servoAngle = map(myData.steer, -100, 100, 45, 135);
+  myData.button     = !digitalRead(PIN_SW);
 
-  int servoAngle = map(steer, -100, 100, 45, 135);
+  esp_err_t result = esp_now_send(receiverMac, (uint8_t *) &myData, sizeof(myData));
 
-  Serial.print("Skręt (%): ");
-  Serial.print(steer);
-  Serial.print("\t | Kąt serwa: ");
-  Serial.print(servoAngle);
-  Serial.print("°\t | Gaz (%): ");
-  Serial.print(throttle);
-  Serial.print("\t | Przycisk: ");
-  Serial.println(isPressed ? "1" : "0");
+  Serial.printf("Wysyłam -> Skręt: %4d%% (%3d°) | Gaz: %4d%% | SW: %d\n", 
+                myData.steer, myData.servoAngle, myData.throttle, myData.button);
 
-  delay(50);
+  delay(20);
 }
