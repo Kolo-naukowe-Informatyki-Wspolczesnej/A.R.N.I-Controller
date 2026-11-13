@@ -17,7 +17,7 @@ typedef struct struct_message {
   int16_t steer;
   int16_t throttle;   
   uint8_t servoAngle;
-  bool button;
+  bool button;gi
 } struct_message;
 
 struct_message data;
