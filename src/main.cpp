@@ -4,7 +4,7 @@
 
 const int PIN_VRX = 0; // GPIO 0 - X 
 const int PIN_VRY = 1; // GPIO 1 - Y 
-const int PIN_SW  = 2; // GPIO 3 - switch
+const int PIN_SW  = 3; // GPIO 3 - switch (zmień na 2, jeśli przepiąłeś kabelek na GPIO 2)
 
 const int CENTER_X = 2138;
 const int CENTER_Y = 2195;
@@ -15,13 +15,13 @@ uint8_t receiverMac[] = {0x68, 0x25, 0xDD, 0x21, 0x3D, 0xB8};
 
 typedef struct struct_message {
   int16_t steer;
-  int16_t trottle;
+  int16_t throttle;   
   uint8_t servoAngle;
+  bool button;
 } struct_message;
 
 struct_message data;
 esp_now_peer_info_t peerInfo;
-
 
 int16_t processAxis(int rawVal, int center, int deadzone) {
   if (abs(rawVal - center) <= deadzone) return 0;
@@ -72,15 +72,15 @@ void loop() {
   int rawX = analogRead(PIN_VRX);
   int rawY = analogRead(PIN_VRY);
 
-  myData.steer      = processAxis(rawX, CENTER_X, DEADZONE);
-  myData.throttle   = processAxis(rawY, CENTER_Y, DEADZONE);
-  myData.servoAngle = map(myData.steer, -100, 100, 45, 135);
-  myData.button     = !digitalRead(PIN_SW);
+  data.steer      = processAxis(rawX, CENTER_X, DEADZONE);
+  data.throttle   = processAxis(rawY, CENTER_Y, DEADZONE);
+  data.servoAngle = map(data.steer, -100, 100, 45, 135);
+  data.button     = !digitalRead(PIN_SW);
 
-  esp_err_t result = esp_now_send(receiverMac, (uint8_t *) &myData, sizeof(myData));
+  esp_now_send(receiverMac, (uint8_t *) &data, sizeof(data));
 
   Serial.printf("Wysyłam -> Skręt: %4d%% (%3d°) | Gaz: %4d%% | SW: %d\n", 
-                myData.steer, myData.servoAngle, myData.throttle, myData.button);
+                data.steer, data.servoAngle, data.throttle, data.button);
 
   delay(20);
 }
