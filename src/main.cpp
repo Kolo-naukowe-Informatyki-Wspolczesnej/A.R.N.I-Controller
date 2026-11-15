@@ -14,7 +14,7 @@ Joystick joystick(
 
 Radio radio(Config::RECEIVER_MAC);
 
-void setup() { // Dodane nawiasy ()
+void setup() { 
     Serial.begin(115200);
     joystick.begin();
     radio.begin();

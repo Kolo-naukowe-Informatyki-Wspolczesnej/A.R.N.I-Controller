@@ -1,7 +1,7 @@
 #include "radio.h"
 
 Radio::Radio(const uint8_t* reciverMac) {
-    memcpy(_reciverMac, reciverMac, 6); // Ujednolicone nazwy zmiennych
+    memcpy(_reciverMac, reciverMac, 6);
 }
 
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
