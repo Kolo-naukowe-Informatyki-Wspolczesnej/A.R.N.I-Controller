@@ -27,7 +27,6 @@ ControlerData Joystick::read() const {
 
     data.steer      = processAxis(rawX, _centerX);
     data.throttle   = processAxis(rawY, _centerY);
-    data.servoAngle = map(data.steer, -100, 100, 45, 135);
     data.button     = !digitalRead(_pinSw);
 
     return data;
