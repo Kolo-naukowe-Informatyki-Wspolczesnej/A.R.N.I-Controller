@@ -25,7 +25,7 @@ void loop() {
     radio.send(data);
 
     Serial.printf("Send -> Turn: %4d%% (%3d°) | Acc: %4d%% | SW: %d\n", 
-                  data.steer, data.servoAngle, data.throttle, data.button);
+                  data.steer, data.throttle, data.button);
 
     delay(20);
 }
