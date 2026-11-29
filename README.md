@@ -28,7 +28,7 @@
 ## Schemat podłączenia
 **WAŻNE:** Ten konkretny kontroler oparto o step down Mini360 ale może być to dowolny stepdown przyjmujący napięcie X i zmieniający go na napięcie ok.5V
 
-![Schemat podłączeń](docs/schemat_kontroler.drawio.svg)
+![Schemat podłączeń](docs/schemat_kontroler.drawio.png)
 
 ## Algorym działania 
 ### Kontroler

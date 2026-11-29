@@ -82,7 +82,7 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="XlrSy4i5oqC1A23duXEW-7" parent="1" style="whiteSpace=wrap;html=1;" value="ESP32 C5 Super Mini" vertex="1">
+        <mxCell id="XlrSy4i5oqC1A23duXEW-7" parent="1" style="whiteSpace=wrap;html=1;" value="ESP32 C3 Super Mini" vertex="1">
           <mxGeometry height="60" width="120" x="170" y="350" as="geometry" />
         </mxCell>
         <mxCell id="XlrSy4i5oqC1A23duXEW-26" edge="1" parent="1" source="XlrSy4i5oqC1A23duXEW-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;endArrow=none;endFill=0;" target="XlrSy4i5oqC1A23duXEW-16">
