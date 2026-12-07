@@ -7,6 +7,15 @@ Joystick::Joystick(uint8_t pinX, uint8_t pinY, uint8_t pinSw, int centerX, int c
 void Joystick::begin(){
     pinMode(_pinSw, INPUT_PULLUP);
     analogReadResolution(12);
+
+    long sumX = 0, sumY = 0;
+    for(int i = 0; i < 32; i++) {
+        sumX += analogRead(_pinX);
+        sumY += analogRead(_pinY);
+        delay(2);
+    }
+    _centerX = sumX / 32;
+    _centerY = sumY / 32;
 }
 
 int16_t Joystick::processAxis(int rawVal, int center) const {
@@ -22,8 +31,17 @@ int16_t Joystick::processAxis(int rawVal, int center) const {
 
 ControlerData Joystick::read() const {
     ControlerData data;
-    int rawX = analogRead(_pinX);
-    int rawY = analogRead(_pinY);
+    long sumX = 0;
+    long sumY = 0;
+    const int samples = 8;
+
+    for (int i = 0; i < samples; i++) {
+        sumX += analogRead(_pinX);
+        sumY += analogRead(_pinY);
+    }
+
+    int rawX = sumX / samples;
+    int rawY = sumY / samples;
 
     data.steer      = processAxis(rawX, _centerX);
     data.throttle   = processAxis(rawY, _centerY);
