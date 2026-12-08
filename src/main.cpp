@@ -24,8 +24,8 @@ void loop() {
     ControlerData data = joystick.read(); 
     radio.send(data);
 
-    Serial.printf("Send -> Turn: %4d%% (%3d°) | Acc: %4d%% | SW: %d\n", 
-                  data.steer, data.throttle, data.button);
+    Serial.printf("Send -> Turn: %4d%% | Acc: %4d%% | SW: %d\n", 
+              data.steer, data.throttle, data.button);
 
     delay(20);
 }

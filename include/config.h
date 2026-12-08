@@ -10,7 +10,7 @@ namespace Config
     constexpr int CENTER_X = 2138;
     constexpr int CENTER_Y = 2195;
 
-    constexpr int DEADZONE = 80;
+    constexpr int DEADZONE = 200;
 
     constexpr uint8_t SERVO_MIN = 45;
     constexpr uint8_t SERVO_MAX = 135;
