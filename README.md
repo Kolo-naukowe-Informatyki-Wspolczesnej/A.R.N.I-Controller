@@ -1,6 +1,9 @@
-# Kontroler do robota Arni (ESP32)
+# Kontroler do robota A.R.N.I (ESP32)
 
-Bezprzewodowy nadajnik oparty na **ESP32-C3 SuperMini**, komunikujący się z robotem **Arni** za pomocą protokołu **ESP-NOW**.
+Bezprzewodowy nadajnik oparty na **ESP32-C3 SuperMini**, komunikujący się z robotem **A.R.N.I** za pomocą protokołu **ESP-NOW**.
+
+> [!TIP]
+> **Pełna dokumentacja projektu (schematy, instrukcja uruchomienia, BOM):** [Otwórz A.R.N.I Wiki (GitHub Pages)](https://kolo-naukowe-informatyki-wspolczesnej.github.io/A.R.N.I-Wiki/)
 
 ## Potrzebne komponenty
 - **ESP32-C3 SuperMini**
