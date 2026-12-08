@@ -20,10 +20,10 @@
 | VRY     | GPIO 1    | Oś Y                                                                         |
 
 ## Podłączenie przycisku
-| Gałka PIN | ESP PIN | Tłumaczenie                                                                  |
-|-----------|---------|------------------------------------------------------------------------------|
-| Nóżka 1   | GPIO2   |                                                                              |
-| Nóżka 2   | GND     | Wspólna masa                                                                 |
+| Gałka PIN | ESP PIN | Tłumaczenie   |
+|-----------|---------|---------------|
+| Nóżka 1   | GPIO 2  | Przycisk (SW) |
+| Nóżka 2   | GND     | Wspólna masa  |
 
 ## Schemat podłączenia
 **WAŻNE:** Ten konkretny kontroler oparto o step down Mini360 ale może być to dowolny stepdown przyjmujący napięcie X i zmieniający go na napięcie ok.5V

@@ -5,7 +5,7 @@ namespace Config
 {
     constexpr uint8_t PIN_VRX = 0; // GPIO 0 - X 
     constexpr uint8_t PIN_VRY = 1; // GPIO 1 - Y 
-    constexpr uint8_t PIN_SW  = 3; // GPIO 3 - switch (zmień na 2, jeśli przepiąłeś kabelek na GPIO 2)
+    constexpr uint8_t PIN_SW  = 2; // GPIO 3 - switch 
 
     constexpr int CENTER_X = 2138;
     constexpr int CENTER_Y = 2195;
