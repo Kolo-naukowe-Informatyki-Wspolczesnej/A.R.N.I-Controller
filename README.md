@@ -1,37 +1,57 @@
-# Kontroler do robota oparty na esp32
+# Kontroler do robota Arni (ESP32)
 
-## Potrzebne jest:
-- ESP32 (najlepiej c3 super mini bo na nim robimy)
-- Gałka analogowa
-- Źródło zasilania podającę do 5V (np. bateria 9v ze step down)
+Bezprzewodowy nadajnik oparty na **ESP32-C3 SuperMini**, komunikujący się z robotem **Arni** za pomocą protokołu **ESP-NOW**.
 
-## Podłączenie zasilania 
-| Zasilanie | ESP PIN | Tłumaczenie                                                                  |
-|-----------|---------|------------------------------------------------------------------------------|
-| OUT-      | GND     | Wszystko do wspólnej masy                                                    |
-| OUT+      | Vin/5V  | ESP może działać tylko na napięciu do 5V 
+## Potrzebne komponenty
+- **ESP32-C3 SuperMini**
+- Moduł gałki analogowej (joystick 2-osiowy z przyciskiem)
+- Zasilanie: bateria **9 V** + przetwornica step-down **Mini360** (wyregulowana na **5,0 V**)
+- Złączki **WAGO** do rozprowadzenia wspólnej masy `GND`
 
-## Podłączenie Analoga
-| Gałka PIN | ESP PIN | Tłumaczenie                                                                  |
-|-----------|---------|------------------------------------------------------------------------------|
-| GND     | GND       | Wszystko leci do wspólnej masy (np. wszystko jest wpięte do wspolnego Wago)                                                                         |
-| +5v     | 3.3v      | Piny cyfrowe esp nie działają  z napięciem powyżej 3.3v                      |
-| VRX     | GPIO 0    | Oś X                                                                         |
-| VRY     | GPIO 1    | Oś Y                                                                         |
+---
 
-## Podłączenie przycisku
-| Gałka PIN | ESP PIN | Tłumaczenie   |
-|-----------|---------|---------------|
-| Nóżka 1   | GPIO 2  | Przycisk (SW) |
-| Nóżka 2   | GND     | Wspólna masa  |
+## Podłączenie zasilania
+*Przed podłączeniem płytki ESP32 wyreguluj przetwornicę Mini360 multimetrem na **5,00 V – 5,05 V**.*
+
+| Zasilanie (Mini360) | Pin ESP32 | Opis                                                                 |
+|---------------------|-----------|----------------------------------------------------------------------|
+| `OUT-`              | `GND`     | Wspólna masa układu                                                  |
+| `OUT+`              | `5V`      | Zasilanie płytki ESP32 *(odłącz ten przewód przed podpięciem USB!)* |
+
+---
+
+## Podłączenie gałki analogowej (osie X/Y)
+
+| Pin gałki | Pin ESP32 | Opis                                                                   |
+|-----------|-----------|------------------------------------------------------------------------|
+| `GND`     | `GND`     | Wspólna masa (np. wpięta do wspólnej złączki WAGO)                     |
+| `+5V`     | `3.3V`    | Piny ADC w ESP32 pracują w logice 3,3 V — nie podawać napięcia wyższego niż 3,3 V |
+| `VRX`     | `GPIO 0`  | Oś X (skręt — `steer`)                                                 |
+| `VRY`     | `GPIO 1`  | Oś Y (gaz przód/tył — `throttle`)                                      |
+
+---
+
+## Podłączenie przycisku (wyzwolenie serwa i dźwięku)
+
+| Pin gałki | Pin ESP32 | Opis                                          |
+|-----------|-----------|-----------------------------------------------|
+| Nóżka 1   | `GPIO 2`  | Przycisk (`SW` — wewnętrzny `INPUT_PULLUP`)   |
+| Nóżka 2   | `GND`     | Wspólna masa                                  |
+
+*(Uwaga: upewnij się, że wartość `PIN_SW` w pliku `config.h` odpowiada wybranemu pinowi — `GPIO 2` lub `GPIO 3`).*
+
+---
 
 ## Schemat podłączenia
-**WAŻNE:** Ten konkretny kontroler oparto o step down Mini360 ale może być to dowolny stepdown przyjmujący napięcie X i zmieniający go na napięcie ok.5V
+**WAŻNE:** Ten konkretny kontroler oparto o przetwornicę step-down **Mini360**, ale może to być dowolny step-down obniżający napięcie baterii do stabilnego **5,0 V**.
 
 ![Schemat podłączeń](docs/schemat_kontroler.drawio.png)
 
-## Algorym działania 
-### Kontroler
+---
+
+## Algorytm działania
+
+### Pętla główna kontrolera
 ```mermaid
 flowchart TD
     Start([Start programu]) --> InitSerial["Serial.begin(115200)"]
@@ -60,8 +80,8 @@ flowchart TD
     CheckStatus -- Nie --> PrintErr["Serial.println('ERROR')"]
 ```
 
-### Analog
-```mermaid 
+### Przetwarzanie osi analogowej (`processAxis`)
+```mermaid
 flowchart TD
     Start([Start: processAxis rawVal, center]) --> CheckDeadzone{"|rawVal - center| <= DEADZONE (80)?"}
     CheckDeadzone -- Tak --> RetZero(["Zwróć 0"])
